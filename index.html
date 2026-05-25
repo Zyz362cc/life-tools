@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生活效率工具箱</title>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- 
+    =========================================
+    GitHub Pages 部署说明
+    =========================================
+    1. 将此文件保存为 index.html
+    2. 在 GitHub 创建新仓库（如 life-tools）
+    3. 上传 index.html 文件
+    4. 进入 Settings → Pages
+    5. Source 选择 "Deploy from a branch"
+    6. Branch 选择 "main" 和 "/ (root)"
+    7. 点击 Save
+    8. 等待部署后访问 https://用户名.github.io/仓库名
+    =========================================
+    -->
+    
+    <style>
+        /* ========== CSS变量定义 ========== */
+        :root {
+            --primary: #4A90E2;
+            --primary-dark: #357ABD;
+            --secondary: #F5A623;
+            --accent: #7ED321;
+            --bg: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text-primary: #2C3E50;
+            --text-secondary: #7F8C8D;
+            --success: #27AE60;
+            --warning: #E74C3C;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 30px rgba(0,0,0,0.12);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, #5BA3F7 100%);
+            border-radius: 0 0 var(--radius) var(--radius);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .header-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1rem;
+        }
+
+        .header-decoration {
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 80px;
+            opacity: 0.2;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .nav-tab {
+            padding: 12px 28px;
+            border: none;
+            background: var(--card-bg);
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tool-container {
+            opacity: 1;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            transform: translateY(0);
+        }
+
+        .tool-container.fade-out {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .tool-panel {
+            display: none;
+        }
+
+        .tool-panel.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-primary);
+        }
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        .todo-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .todo-input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #E8E8E8;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .todo-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1);
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .btn:active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--warning); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-sm { padding: 8px 14px; font-size: 0.875rem; }
+
+        .todo-list {
+            list-style: none;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #FAFAFA;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            transition: var(--transition);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .todo-item:hover { background: #F0F4F8; }
+        .todo-item.completed { opacity: 0.6; }
+        .todo-item.completed .todo-text { text-decoration: line-through; color: var(--text-secondary); }
+
+        .todo-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--primary);
+            border-radius: 6px;
+            margin-right: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .todo-checkbox:hover { background: rgba(74, 144, 226, 0.1); }
+        .todo-checkbox.checked { background: var(--primary); border-color: var(--primary); }
+        .todo-checkbox.checked::after { content: '✓'; color: white; font-size: 14px; font-weight: bold; }
+
+        .todo-text { flex: 1; font-size: 1rem; }
+
+        .todo-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .todo-item:hover .todo-actions { opacity: 1; }
+
+        .todo-action-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .todo-action-btn:hover { background: rgba(0,0,0,0.05); }
+        .todo-action-btn.edit:hover { color: var(--primary); }
+        .todo-action-btn.delete:hover { color: var(--warning); }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            color: #BDC3C7;
+            margin-bottom: 15px;
+        }
+
+        .todo-stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary) 0%, #5BA3F7 100%);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item { text-align: center; color: white; }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-value.count-up {
+            animation: countUp 0.5s ease;
+        }
+
+        @keyframes countUp {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .stat-label { font-size: 0.875rem; opacity: 0.9; }
+
+        .pomodoro-display {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .timer-circle {
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFF 0%, #F8F9FA 100%);
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(74, 144, 226, 0.2), inset 0 0 0 8px var(--primary), inset 0 0 0 12px rgba(74, 144, 226, 0.1);
+        }
+
+        .timer-circle::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid transparent;
+            border-top-color: var(--secondary);
+            animation: rotate 1s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .timer-circle.running::before { opacity: 1; }
+
+        @keyframes rotate { to { transform: rotate(360deg); } }
+
+        .timer-time {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-mode {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-top: 10px;
+        }
+
+        .pomodoro-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .pomodoro-controls .btn { min-width: 120px; }
+
+        .pomodoro-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .pomo-stat {
+            text-align: center;
+            padding: 20px;
+            background: #F8F9FA;
+            border-radius: 12px;
+        }
+
+        .pomo-stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .pomo-stat-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 14px 24px;
+            background: var(--text-primary);
+            color: white;
+            border-radius: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+            min-width: 250px;
+        }
+
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--warning); }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes toastOut {
+            to { opacity: 0; transform: translateX(100px); }
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+        }
+
+        .loading-overlay.show { opacity: 1; visibility: visible; }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #E8E8E8;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .data-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .shortcut-hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        .kbd {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #E8E8E8;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.75rem;
+            margin: 0 2px;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            .header { padding: 30px 15px; }
+            .header h1 { font-size: 1.5rem; }
+            .header-icon { font-size: 2rem; }
+            .header-decoration { display: none; }
+            .nav-tabs { flex-direction: column; align-items: stretch; }
+            .nav-tab { justify-content: center; }
+            .todo-input-group { flex-direction: column; }
+            .timer-circle { width: 200px; height: 200px; }
+            .timer-time { font-size: 3rem; }
+            .pomodoro-controls { flex-direction: column; }
+            .pomodoro-controls .btn { width: 100%; }
+            .pomodoro-stats { grid-template-columns: 1fr; }
+            .todo-stats { flex-direction: column; gap: 15px; }
+            .toast-container { left: 20px; right: 20px; }
+            .toast { min-width: auto; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F1F1F1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-dark); }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="container">
+        <header class="header">
+            <div class="header-icon">🚀</div>
+            <div class="header-decoration">⚡</div>
+            <h1>生活效率工具箱</h1>
+            <p>专注当下，高效生活</p>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tool="todo">
+                <i class="fas fa-clipboard-list"></i>
+                待办清单
+            </button>
+            <button class="nav-tab" data-tool="pomodoro">
+                <i class="fas fa-clock"></i>
+                番茄钟
+            </button>
+        </nav>
+
+        <main class="tool-container" id="toolContainer">
+            <section class="tool-panel active" id="todoPanel">
+                <div class="card">
+                    <h2 class="card-title">
+                        <i class="fas fa-tasks"></i>
+                        我的待办
+                    </h2>
+                    
+                    <div class="todo-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalCount">0</div>
+                            <div class="stat-label">总任务</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="completedCount">0</div>
+                            <div class="stat-label">已完成</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="pendingCount">0</div>
+                            <div class="stat-label">待完成</div>
+                        </div>
+                    </div>
+
+                    <div class="todo-input-group">
+                        <input type="text" class="todo-input" id="todoInput" 
+                               placeholder="输入新任务，按 Enter 添加..." 
+                               autocomplete="off">
+                        <button class="btn btn-primary" id="addTodoBtn">
+                            <i class="fas fa-plus"></i>
+                            添加
+                        </button>
+                    </div>
+                    <div class="shortcut-hint">
+                        <span class="kbd">Enter</span> 快速添加 &nbsp;|&nbsp;
+                        <span class="kbd">Ctrl</span>+<span class="kbd">S</span> 保存数据
+                    </div>
+
+                    <ul class="todo-list" id="todoList"></ul>
+
+                    <div class="empty-state" id="emptyState" style="display:none;">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>暂无待办事项</p>
+                        <p style="font-size:0.875rem;">开始添加你的第一个任务吧！</p>
+                    </div>
+
+                    <div class="data-actions">
+                        <button class="btn btn-outline btn-sm" id="exportTodoBtn">
+                            <i class="fas fa-download"></i>
+                            导出数据
+                        </button>
+                        <button class="btn btn-outline btn-sm" id="clearCompletedBtn">
+                            <i class="fas fa-trash-alt"></i>
+                            清除已完成
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tool-panel" id="pomodoroPanel">
+                <div class="card">
+                    <h2 class="card-title">
+                        <i class="fas fa-stopwatch"></i>
+                        专注番茄钟
+                    </h2>
+
+                    <div class="pomodoro-display">
+                        <div class="timer-circle" id="timerCircle">
+                            <div>
+                                <div class="timer-time" id="timerDisplay">25:00</div>
+                                <div class="timer-mode" id="timerMode">专注时间</div>
+                            </div>
+                        </div>
+
+                        <div class="pomodoro-controls">
+                            <button class="btn btn-primary" id="startBtn">
+                                <i class="fas fa-play"></i>
+                                开始
+                            </button>
+                            <button class="btn btn-secondary" id="pauseBtn" style="display:none;">
+                                <i class="fas fa-pause"></i>
+                                暂停
+                            </button>
+                            <button class="btn btn-outline" id="resetBtn">
+                                <i class="fas fa-redo"></i>
+                                重置
+                            </button>
+                            <button class="btn btn-outline" id="skipBtn">
+                                <i class="fas fa-forward"></i>
+                                跳过
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="pomodoro-stats">
+                        <div class="pomo-stat">
+                            <div class="pomo-stat-value" id="focusCount">0</div>
+                            <div class="pomo-stat-label">专注次数</div>
+                        </div>
+                        <div class="pomo-stat">
+                            <div class="pomo-stat-value" id="breakCount">0</div>
+                            <div class="pomo-stat-label">休息次数</div>
+                        </div>
+                        <div class="pomo-stat">
+                            <div class="pomo-stat-value" id="totalMinutes">0</div>
+                            <div class="pomo-stat-label">总专注(分钟)</div>
+                        </div>
+                    </div>
+
+                    <div class="data-actions">
+                        <button class="btn btn-outline btn-sm" id="exportPomodoroBtn">
+                            <i class="fas fa-download"></i>
+                            导出数据
+                        </button>
+                        <button class="btn btn-outline btn-sm" id="resetStatsBtn">
+                            <i class="fas fa-undo"></i>
+                            重置统计
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const TodoManager = {
+            STORAGE_KEY: 'life_tools_todos',
+            todos: [],
+
+            init() {
+                this.load();
+                this.bindEvents();
+                this.render();
+            },
+
+            load() {
+                const data = localStorage.getItem(this.STORAGE_KEY);
+                this.todos = data ? JSON.parse(data) : [];
+            },
+
+            save() {
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.todos));
+            },
+
+            bindEvents() {
+                const input = document.getElementById('todoInput');
+                const addBtn = document.getElementById('addTodoBtn');
+                const exportBtn = document.getElementById('exportTodoBtn');
+                const clearBtn = document.getElementById('clearCompletedBtn');
+
+                const addTodo = () => this.add(input.value.trim());
+                addBtn.addEventListener('click', addTodo);
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') addTodo();
+                });
+
+                exportBtn.addEventListener('click', () => this.exportData());
+                clearBtn.addEventListener('click', () => this.clearCompleted());
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey && e.key === 's') {
+                        e.preventDefault();
+                        this.save();
+                        App.showToast('数据已保存', 'success');
+                    }
+                });
+            },
+
+            add(text) {
+                if (!text) {
+                    App.showToast('请输入任务内容', 'error');
+                    return;
+                }
+
+                const todo = {
+                    id: Date.now(),
+                    text: text,
+                    completed: false,
+                    createdAt: new Date().toISOString()
+                };
+
+                this.todos.unshift(todo);
+                this.save();
+                this.render();
+                App.showToast('任务添加成功', 'success');
+                document.getElementById('todoInput').value = '';
+            },
+
+            toggle(id) {
+                const todo = this.todos.find(t => t.id === id);
+                if (todo) {
+                    todo.completed = !todo.completed;
+                    this.save();
+                    this.render();
+                    if (todo.completed) {
+                        App.showToast('任务已完成', 'success');
+                    }
+                }
+            },
+
+            edit(id) {
+                const todo = this.todos.find(t => t.id === id);
+                if (!todo) return;
+
+                const newText = prompt('编辑任务:', todo.text);
+                if (newText && newText.trim()) {
+                    todo.text = newText.trim();
+                    this.save();
+                    this.render();
+                    App.showToast('任务已更新', 'success');
+                }
+            },
+
+            delete(id) {
+                this.todos = this.todos.filter(t => t.id !== id);
+                this.save();
+                this.render();
+                App.showToast('任务已删除', 'success');
+            },
+
+            clearCompleted() {
+                const completed = this.todos.filter(t => t.completed);
+                if (completed.length === 0) {
+                    App.showToast('没有已完成的任务', 'error');
+                    return;
+                }
+                this.todos = this.todos.filter(t => !t.completed);
+                this.save();
+                this.render();
+                App.showToast(`已清除 ${completed.length} 个已完成任务`, 'success');
+            },
+
+            exportData() {
+                if (this.todos.length === 0) {
+                    App.showToast('没有数据可导出', 'error');
+                    return;
+                }
+                const data = JSON.stringify(this.todos, null, 2);
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `todos_${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                App.showToast('数据导出成功', 'success');
+            },
+
+            render() {
+                const list = document.getElementById('todoList');
+                const emptyState = document.getElementById('emptyState');
+
+                const total = this.todos.length;
+                const completed = this.todos.filter(t => t.completed).length;
+                const pending = total - completed;
+
+                this.updateStat('totalCount', total);
+                this.updateStat('completedCount', completed);
+                this.updateStat('pendingCount', pending);
+
+                if (this.todos.length === 0) {
+                    list.innerHTML = '';
+                    emptyState.style.display = 'block';
+                    return;
+                }
+
+                emptyState.style.display = 'none';
+                list.innerHTML = this.todos.map(todo => `
+                    <li class="todo-item ${todo.completed ? 'completed' : ''}" data-id="${todo.id}">
+                        <div class="todo-checkbox ${todo.completed ? 'checked' : ''}" 
+                             onclick="TodoManager.toggle(${todo.id})"></div>
+                        <span class="todo-text">${this.escapeHtml(todo.text)}</span>
+                        <div class="todo-actions">
+                            <button class="todo-action-btn edit" onclick="TodoManager.edit(${todo.id})" title="编辑">
+                                <i class="fas fa-pen"></i>
+                            </button>
+                            <button class="todo-action-btn delete" onclick="TodoManager.delete(${todo.id})" title="删除">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </li>
+                `).join('');
+            },
+
+            updateStat(id, value) {
+                const el = document.getElementById(id);
+                const oldValue = parseInt(el.textContent) || 0;
+                el.textContent = value;
+                if (value !== oldValue) {
+                    el.classList.add('count-up');
+                    setTimeout(() => el.classList.remove('count-up'), 500);
+                }
+            },
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        };
+
+        const PomodoroManager = {
+            STORAGE_KEY: 'life_tools_pomodoro',
+            focusDuration: 25 * 60,
+            shortBreak: 5 * 60,
+            longBreak: 15 * 60,
+            longBreakInterval: 4,
+            timeLeft: 25 * 60,
+            isRunning: false,
+            isPaused: false,
+            currentMode: 'focus',
+            sessionsCompleted: 0,
+            timerInterval: null,
+            stats: { focusCount: 0, breakCount: 0, totalMinutes: 0 },
+
+            init() {
+                this.load();
+                this.bindEvents();
+                this.updateDisplay();
+                this.updateStats();
+            },
+
+            load() {
+                const data = localStorage.getItem(this.STORAGE_KEY);
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    this.stats = parsed.stats || this.stats;
+                }
+            },
+
+            save() {
+                localStorage.setItem(this.STORAGE_KEY, JSON.stringify({ stats: this.stats }));
+            },
+
+            bindEvents() {
+                document.getElementById('startBtn').addEventListener('click', () => this.start());
+                document.getElementById('pauseBtn').addEventListener('click', () => this.pause());
+                document.getElementById('resetBtn').addEventListener('click', () => this.reset());
+                document.getElementById('skipBtn').addEventListener('click', () => this.skip());
+                document.getElementById('exportPomodoroBtn').addEventListener('click', () => this.exportData());
+                document.getElementById('resetStatsBtn').addEventListener('click', () => this.resetStats());
+            },
+
+            start() {
+                if (this.isRunning && !this.isPaused) return;
+                this.isRunning = true;
+                this.isPaused = false;
+                document.getElementById('startBtn').style.display = 'none';
+                document.getElementById('pauseBtn').style.display = 'inline-flex';
+                document.getElementById('timerCircle').classList.add('running');
+                this.timerInterval = setInterval(() => this.tick(), 1000);
+            },
+
+            pause() {
+                this.isPaused = true;
+                clearInterval(this.timerInterval);
+                document.getElementById('startBtn').style.display = 'inline-flex';
+                document.getElementById('pauseBtn').style.display = 'none';
+                document.getElementById('timerCircle').classList.remove('running');
+            },
+
+            reset() {
+                clearInterval(this.timerInterval);
+                this.isRunning = false;
+                this.isPaused = false;
+                this.currentMode = 'focus';
+                this.timeLeft = this.focusDuration;
+                document.getElementById('startBtn').style.display = 'inline-flex';
+                document.getElementById('pauseBtn').style.display = 'none';
+                document.getElementById('timerCircle').classList.remove('running');
+                this.updateDisplay();
+            },
+
+            skip() {
+                this.completeSession();
+            },
+
+            tick() {
+                this.timeLeft--;
+                if (this.timeLeft <= 0) {
+                    this.completeSession();
+                } else {
+                    this.updateDisplay();
+                }
+            },
+
+            completeSession() {
+                clearInterval(this.timerInterval);
+                this.isRunning = false;
+                this.isPaused = false;
+                document.getElementById('startBtn').style.display = 'inline-flex';
+                document.getElementById('pauseBtn').style.display = 'none';
+                document.getElementById('timerCircle').classList.remove('running');
+
+                if (this.currentMode === 'focus') {
+                    this.stats.focusCount++;
+                    this.stats.totalMinutes += 25;
+                    this.sessionsCompleted++;
+                    App.showToast('🎉 专注完成！休息一下吧', 'success');
+
+                    if (this.sessionsCompleted % this.longBreakInterval === 0) {
+                        this.currentMode = 'longBreak';
+                        this.timeLeft = this.longBreak;
+                    } else {
+                        this.currentMode = 'shortBreak';
+                        this.timeLeft = this.shortBreak;
+                    }
+                } else {
+                    this.stats.breakCount++;
+                    App.showToast('☕ 休息结束！开始新的专注', 'success');
+                    this.currentMode = 'focus';
+                    this.timeLeft = this.focusDuration;
+                }
+
+                this.save();
+                this.updateDisplay();
+                this.updateStats();
+            },
+
+            updateDisplay() {
+                const minutes = Math.floor(this.timeLeft / 60);
+                const seconds = this.timeLeft % 60;
+                document.getElementById('timerDisplay').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                const modeText = { 'focus': '专注时间', 'shortBreak': '短休息', 'longBreak': '长休息' };
+                document.getElementById('timerMode').textContent = modeText[this.currentMode];
+            },
+
+            updateStats() {
+                document.getElementById('focusCount').textContent = this.stats.focusCount;
+                document.getElementById('breakCount').textContent = this.stats.breakCount;
+                document.getElementById('totalMinutes').textContent = this.stats.totalMinutes;
+            },
+
+            resetStats() {
+                this.stats = { focusCount: 0, breakCount: 0, totalMinutes: 0 };
+                this.sessionsCompleted = 0;
+                this.save();
+                this.updateStats();
+                App.showToast('统计数据已重置', 'success');
+            },
+
+            exportData() {
+                const data = JSON.stringify({ stats: this.stats, exportedAt: new Date().toISOString() }, null, 2);
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `pomodoro_${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                App.showToast('数据导出成功', 'success');
+            }
+        };
+
+        const App = {
+            currentTool: 'todo',
+
+            init() {
+                this.bindNavEvents();
+                TodoManager.init();
+                PomodoroManager.init();
+                this.hideLoading();
+            },
+
+            bindNavEvents() {
+                const tabs = document.querySelectorAll('.nav-tab');
+                const container = document.getElementById('toolContainer');
+
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        const tool = tab.dataset.tool;
+                        if (tool === this.currentTool) return;
+                        container.classList.add('fade-out');
+                        setTimeout(() => {
+                            tabs.forEach(t => t.classList.remove('active'));
+                            tab.classList.add('active');
+                            document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+                            document.getElementById(`${tool}Panel`).classList.add('active');
+                            this.currentTool = tool;
+                            container.classList.remove('fade-out');
+                        }, 300);
+                    });
+                });
+            },
+
+            showToast(message, type = 'info') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                const icon = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+                toast.innerHTML = `<i class="fas ${icon[type] || icon.info}"></i>${message}`;
+                container.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            },
+
+            showLoading() {
+                document.getElementById('loadingOverlay').classList.add('show');
+            },
+
+            hideLoading() {
+                document.getElementById('loadingOverlay').classList.remove('show');
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => App.init());
+    </script>
+</body>
+</html>
